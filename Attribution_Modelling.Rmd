@@ -1,0 +1,42 @@
+---
+title: "Self learning on Attribution Modelling"
+author: "M.Amalan"
+date: "29-08-2024"
+output: 
+  pdf_document:
+    fig_height: 3
+    fig_width: 5
+  html_document:
+    fig_height: 3
+    fig_width: 5
+  word_document:
+    fig_height: 3
+    fig_width: 5
+urlcolor: blue
+---
+
+```{r, setup, include=FALSE}
+require(mosaic)   # Load additional packages here 
+knitr::opts_chunk$set(
+  tidy=FALSE,     # display code as typed
+  size="small")   # slightly smaller font for code
+```
+
+For different customer journey datasets, first-touch, last-touch, and linear heuristic models can be implemented using the R package [ChannelAttribution](https://cran.r-project.org/package=ChannelAttribution). 
+The provided data can also be used to fit a Markov model and obtain transition probabilities between channels.
+In the blog posts listed below, these analyses are conducted, and the results are summarised into interactive plots for easy interpretation:
+
+1. [Channel Attribution by Wanyu (Crystal) Lee](https://rpubs.com/crystalwanyulee/654831)
+2. [Multi-Touch Attribution Model by Yuwei Yao](https://rpubs.com/YuweiYao/507497)
+3. [Attribution Model with R (Part 1: Markov Chains Concept)](https://www.r-bloggers.com/2016/08/attribution-model-with-r-part-1-markov-chains-concept/)
+4. [Marketing Multi-Channel Attribution Model with R (Part 2: Practical Issues)](https://www.r-bloggers.com/2017/05/marketing-multi-channel-attribution-model-with-r-part-2-practical-issues-2/)
+
+These blog posts contain R code with detailed explanations and theory for attribution modelling.
+
+Additionally, the book [The Internetrix Advanced Guide to Attribution Modelling by Dean Marchiori and Tiffany Chen](https://internetrix.github.io/attribution-modelling/index.html) is available for a quick read on attribution modelling.
+
+![Transition probability matrix heat map from "Multi-Touch Attribution Model by Yuwei Yao"](images\Transition_Prob_matrix.png)
+
+![Heuristic Model Plot from the book "The Internetrix Advanced Guide to Attribution Modelling"](images\Heuristic_Model_Plot.png)
+
+I hope these resources will facilitate a smooth implementation of attribution modelling for the "Logickube" case study dataset.

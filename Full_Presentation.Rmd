@@ -1,0 +1,295 @@
+---
+title: 'Workshop 6 : Tools for data manipulation in R'
+author: "M.Amalan"
+date: "2024-08-28"
+format:
+  revealjs:
+    slide-number: c
+    show-slide-number: all
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(summarytools)
+```
+
+## What is data manipulation ?
+
+- Reformatting predictor values to make them easier for a model to use effectively.
+- Including transformations and encodings of the data to best represent their important characteristics.
+- New columns and rows could be added. 
+- Existing columns and rows could be removed. 
+
+---
+
+## R packages for data manipulation
+
+- `dplyr`: Data manipulation 
+- `tidyr`: Data reshaping 
+- `ggplot2`: Generate plots 
+- `summarytools`: Summarise data 
+- `ggpubr`: Arrange plots
+
+ ![](images/Dplyr_hex_logo.png){width=175px height=175px}![](images/tidyr_hex_logo.png){width=175px height=175px}![](images/Ggplot2_hex_logo.png){width=175px height=175px}![](images/summarytools_logo.png){width=175px height=175px}
+
+---
+
+## Functions from `dplyr` package {.smaller}
+
+- select() - Chooses specific columns from a data frame.
+- filter() - Extracts rows that meet specified conditions.
+- mutate() - Adds new columns or transforms existing ones in a data frame.
+- group_by() - Groups data by one or more columns for further operations.
+- case_match() - Matches values in a specific to specific cases and returns corresponding values.
+- distinct() - Removes duplicate rows, keeping only unique entries.
+- arrange() - Orders rows of a data frame by specified columns.
+- count() - Counts the number of occurrences of unique values in a column.
+- summarise() - Reduces multiple values down to a single summary value, often after grouping.
+
+---
+
+## Functions from `tidyr` package
+
+- pivot_longer() - Converts wide data into long format by collapsing multiple columns into key-value pairs.
+- pivot_wider() - Converts long data into wide format by spreading key-value pairs across multiple columns.
+
+## Functions from `ggplot2` package {.smaller}
+
+- geom_point() - Creates a scatter plot by mapping points to coordinates in the data.
+- geom_line() - Plots a line graph by connecting data points in sequential order.
+- geom_jitter() - Adds random noise to points in a scatter plot to reduce overlap and visualize density.
+- geom_bar() or geom_col() - Creates a bar plot, typically used for counting the occurrences of categorical variables.
+- geom_histogram() - Creates a histogram by binning continuous data and displaying the frequency of data points within each bin.
+- geom_density() - Plots a smooth density estimate of a continuous variable, showing the distribution of data.
+- facet_wrap() - Splits a plot into multiple panels by wrapping a single variable across rows and columns.
+- facet_grid() - Splits a plot into a grid of panels based on combinations of two variables, arranging them by rows and columns.
+
+---
+
+## The pipe (%>% or |>) operator 
+
+- What ? 
+  - The pipe operator (%>%) from the magrittr package (and available through dplyr) allows you to pass the output of one function directly as the input to another, making code more readable and concise.
+
+- Why ? 
+  - Enhances code readability.
+  - Reduces the need for intermediate variables.
+  - Makes the sequence of data transformations clear.
+  
+---
+
+## Using `summarytools` package
+
+```{r summarytools, echo=TRUE,eval=FALSE,`code-line-numbers`="2"}
+Result<-dfSummary(cars); view(Result) 
+view(dfSummary(cars))
+dfSummary(cars) %>% view()
+```
+
+![](images/summarytools_cars.png){width=900px height=450px}
+
+---
+
+## ``storms`` data from `dplyr` package
+
+![](images\storms_summary.png){width=1000px height=500px}
+
+---
+
+Find the average wind speed for each date for hurricane days.
+
+::: {.panel-tabset}
+
+### Code 
+
+#### Without %>%
+
+```{r without pipe,echo=TRUE}
+wop_storms<-storms
+wop_storms <- wop_storms[wop_storms$status == "hurricane",]
+wop_storms$date<-paste0(wop_storms$year,"-",
+                        wop_storms$month,"-",wop_storms$day)
+wop_storms<-group_by(wop_storms,date)
+wop_storms<-summarise(wop_storms,"Average Wind"=mean(wind))
+```
+
+#### With %>%
+
+```{r with pipe,echo=TRUE}
+wp_storms<-storms %>%
+  filter(status == "hurricane") %>%
+  mutate(date=paste0(year,"-",month,"-",day)) %>%
+  group_by(date) %>%
+  summarise("Average Wind"=mean(wind))
+```
+
+### Data
+
+![](images\wp_storms.png){width=225px height=475px}
+
+:::
+
+---
+
+### Using `filter`, `group_by`, `summarise`, `geom_point` and `geom_line`
+
+Find the average wind speed for each year for hurricane days.
+
+::: {.panel-tabset}
+
+### Code
+
+```{r scatter plot code, echo=TRUE}
+storms %>% 
+  filter(status == "hurricane") %>% 
+  group_by(year) %>% 
+  summarise("Average Wind"=mean(wind)) %>%
+    ggplot(.,aes(x=year,y=`Average Wind`))+
+  geom_point()+ geom_line()+
+  theme_bw()->Plot_output
+```
+
+### Plot
+
+```{r scatter plot,fig.width=6,fig.height=4}
+Plot_output
+```
+
+:::
+
+---
+
+### Using `n_distinct`, `geom_col` and `geom_text`
+
+How many hurricanes fall under each category ?
+
+::: {.panel-tabset}
+
+### Code
+
+```{r,echo=TRUE,`code-line-numbers`="2,4,5,6,7"}
+storms %>%
+  filter(!is.na(category)) %>%
+  group_by(category) %>%
+  summarise(Count=n_distinct(name)) %>%
+  ggplot(.,aes(x=category,y=Count,label=Count))+
+  geom_col()+
+  geom_text()+
+  theme_bw()->Histogram_Plot
+```
+
+### Plot
+
+```{r,fig.height=5,fig.width=6}
+Histogram_Plot
+```
+
+:::
+
+---
+
+### Using `pivot_longer`
+
+Find the average wind speed and pressure for each year for hurricane days.
+
+::: {.panel-tabset}
+
+### Code 
+
+```{r with pipe advance, echo=TRUE,`code-line-numbers`="5,6,7,8,10,11,12"}
+storms %>% 
+  filter(status == "hurricane") %>% 
+  group_by(year) %>% 
+  summarise("Average Wind"=mean(wind),
+            "Average Pressure"=mean(pressure)) %>%
+  pivot_longer(cols = c("Average Wind","Average Pressure"),
+               names_to = "Metric",values_to = "Averages") %>%
+    ggplot(.,aes(x=year,y=Averages,group=Metric,color=Metric))+
+  geom_point()+
+  geom_line()+
+  theme_bw()->Advance_Plot_output
+```
+
+### Plot
+
+```{r Advance_Plot_output,fig.height=4,fig.width=8}
+Advance_Plot_output
+```
+
+:::
+---
+
+### Using `facet_wrap`
+
+::: {.panel-tabset}
+
+### Code
+
+```{r facet_wrap, echo=TRUE,`code-line-numbers`="11"}
+storms %>% 
+  filter(status == "hurricane") %>%
+  group_by(year) %>% 
+  summarise("Average Wind"=mean(wind),
+            "Average Pressure"=mean(pressure)) %>%
+  pivot_longer(cols = c("Average Wind","Average Pressure"), 
+               names_to = "Metric",values_to = "Averages") %>%
+    ggplot(.,aes(x=year,y=Averages,group=Metric,color=Metric))+ 
+  geom_point()+ 
+  geom_line()+ 
+  facet_wrap(~Metric,nrow = 2,scales = "free")+ 
+  theme_bw()->Facet_Plot_output 
+```
+
+### Plot
+
+```{r facet_wrap Plot}
+Facet_Plot_output
+```
+
+::: 
+
+# Channel Attribution modelling 
+
+---
+
+## R package - `ChannelAttribution`
+
+- `heuristic_models` - Estimate theree heuristic models (first-touch, last-touch and linear) from customer journey data. 
+- `markov_model` - Estimate a k-order Markov model from customer journey data. 
+
+---
+
+### Customer_journey Data
+
+```{r customer journey data,echo=TRUE}
+library(ChannelAttribution); data(PathData); customer_journey<-Data
+```
+
+![](images\customer_journey.png){width=650px height=625px}
+
+## Questions in case study 
+
+- Are the attribution results from shorter journeys comparable to those from longer
+journeys ?
+    - separate the journeys into groups by their lengths (e.g. less than 3 touch points, 3-5 touch points, 6-10 touch points, and 10+ touch points), perform attribution on each group, and compare the results. 
+    - conduct your analysis in an incremental manner, i.e., perform attribution on single touch point journeys, and then on journeys with length <= 2, and then on journeys with length <= 3, and so on.
+
+---
+    
+- Would the attribution results differ if the journeys are 'collapsed' ?
+  - ‘Collapse’ means merging two or more same touch points that are adjacent. 
+  - For example, the journey ‘Direct > Facebook > Facebook > Instagram’ collapses to ‘Direct > Facebook > Instagram’.
+
+- The eight channels naturally form three groups. 
+
+---
+
+## Summary
+
+- Conduct data maniputation using `dplyr` and `tidyr` then conduct prediction and attribution modelling.
+- Results obtained from the models can then be plotted through `ggplot2`.
+
+# Thank You
